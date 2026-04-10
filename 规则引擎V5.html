@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>规则引擎配置 V5</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:#1e293b;border-radius:3px}
+body{font-family:'Noto Sans SC',-apple-system,sans-serif;background:#060b18;color:#e2e8f0;min-height:100vh;font-size:13px}
+@keyframes slideDown{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.header{padding:24px 28px 0;border-bottom:1px solid #111827}
+.header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:12px}
+.header-title{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.header-title h1{font-size:20px;font-weight:700}
+.header-sub{font-size:12px;color:#4b5e78;margin-left:30px}
+.content{padding:20px 28px;max-width:1100px}
+.tabs{display:flex;gap:0;flex-wrap:wrap}
+.tab-btn{background:transparent;border:none;color:#4b5e78;font-size:13px;padding:10px 18px;cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;font-family:inherit;display:flex;align-items:center;gap:6px}
+.tab-btn.active{color:#e2e8f0;font-weight:600;border-bottom-color:#3b82f6}
+.tab-count{padding:2px 7px;border-radius:10px;font-size:11px;font-weight:600;background:#1e293b;color:#4b5e78}
+.tab-btn.active .tab-count{background:#1e3a5f;color:#60a5fa}
+.btn{border:none;border-radius:8px;padding:7px 14px;font-size:13px;cursor:pointer;font-family:inherit;transition:all .15s}
+.btn-primary{background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;font-weight:600;padding:9px 18px;box-shadow:0 4px 20px rgba(59,130,246,.25)}
+.btn-save{background:#3b82f6;color:#fff}.btn-cancel{background:#1e293b;color:#94a3b8}
+.btn-add{background:transparent;border:1px dashed #334155;color:#64748b;font-size:12px;border-radius:6px;padding:6px 14px;cursor:pointer;font-family:inherit;margin-top:4px}
+.btn-icon{background:transparent;border:none;color:#64748b;cursor:pointer;padding:3px 6px;font-size:12px;font-family:inherit}
+.btn-icon.danger{color:#ef4444}.btn-sm{font-size:12px;padding:5px 12px}
+.badge{padding:2px 8px;border-radius:5px;font-size:11px;font-weight:500;white-space:nowrap;display:inline-block}
+.badge-default{background:#1e293b;color:#94a3b8;border:1px solid #334155}
+.badge-success{background:#052e16;color:#4ade80;border:1px solid #166534}
+.badge-warning{background:#431407;color:#fb923c;border:1px solid #9a3412}
+.badge-info{background:#0c1a3d;color:#60a5fa;border:1px solid #1e40af}
+.badge-cyan{background:#042f2e;color:#2dd4bf;border:1px solid #115e59}
+.badge-dir-pay{background:#581c87;color:#e9d5ff;border:none;font-weight:600;font-size:11px;padding:2px 8px;border-radius:4px}
+.badge-dir-recv{background:#14532d;color:#bbf7d0;border:none;font-weight:600;font-size:11px;padding:2px 8px;border-radius:4px}
+.toggle{width:36px;height:20px;border-radius:10px;background:#334155;cursor:pointer;position:relative;transition:background .2s;display:inline-block;flex-shrink:0}
+.toggle.on{background:#3b82f6}
+.toggle-knob{width:14px;height:14px;border-radius:7px;background:#fff;position:absolute;top:3px;left:3px;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.toggle.on .toggle-knob{left:19px}
+.flow{background:#0a1021;border:1px solid #151d2e;border-radius:10px;padding:12px 16px;margin-bottom:16px;display:flex;align-items:center;gap:0;font-size:11px;color:#64748b;overflow-x:auto}
+.flow-step{display:flex;align-items:center;gap:4px;background:#0f172a;border:1px solid #1e293b;border-radius:6px;padding:5px 9px;white-space:nowrap}
+.flow-arrow{color:#334155;margin:0 3px;font-size:12px;flex-shrink:0}
+.flow-hl{border-color:#3b82f6;color:#93c5fd}
+.card{background:#0c1322;border:1px solid #1a2744;border-radius:10px;padding:16px 18px;margin-bottom:8px;transition:opacity .2s}
+.card.disabled{opacity:.5}
+.card-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:6px}
+.card-hdr-l{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card-hdr-r{display:flex;align-items:center;gap:6px}
+.pri{background:#1e293b;color:#64748b;width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+.rname{font-weight:600;font-size:14px}
+.cond-line{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:12px;padding:8px 12px;background:#0a1021;border:1px solid #151d2e;border-radius:6px;margin-bottom:4px}
+.cond-and{color:#f59e0b;font-weight:600;font-size:11px}
+.cond-op{color:#64748b;font-size:12px}
+.map-prev{background:#080e1c;border:1px solid #111827;border-radius:8px;padding:10px 14px;margin-top:8px;font-size:12px}
+.map-prev-t{color:#475569;font-size:11px;font-weight:500;margin-bottom:6px}
+.map-row{display:flex;align-items:center;gap:6px;padding:3px 0;flex-wrap:wrap}
+.mf{color:#64748b}.mv{color:#e2e8f0}
+.st{font-size:10px;padding:1px 5px;border-radius:3px;font-weight:500}
+.st-fix{background:#1e293b;color:#94a3b8}
+.st-fld{background:#0c1a3d;color:#60a5fa}
+.st-pfx{background:#1a0533;color:#c084fc}
+.editor{background:#0f172a;border:1px solid #1e3a5f;border-radius:12px;padding:24px;margin-bottom:16px;animation:slideDown .25s ease}
+.editor-title{font-size:15px;font-weight:600;margin-bottom:16px}
+.fg{margin-bottom:14px}
+.fl{display:block;font-size:12px;color:#64748b;margin-bottom:5px;font-weight:500}
+.fi,.fs{background:#0a1021;border:1px solid #1e293b;border-radius:6px;color:#e2e8f0;padding:7px 10px;font-size:13px;outline:none;font-family:inherit}
+.fi{flex:1;min-width:80px}.fi.full{width:100%}
+.fs{cursor:pointer;min-width:100px}.fs.full{width:100%}
+.sbox{background:#080e1c;border:1px solid #151d2e;border-radius:8px;padding:14px;margin-bottom:8px}
+.stitle{font-size:12px;font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:5px}
+.crow{display:flex;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap}
+.crow .lbl{color:#f59e0b;font-size:11px;font-weight:600;width:24px;text-align:center}
+.crow .spc{width:24px}
+.mt{width:100%;border-collapse:collapse;font-size:12px}
+.mt th{text-align:left;color:#475569;font-weight:500;padding:6px 8px;border-bottom:1px solid #1e293b;font-size:11px}
+.mt td{padding:5px 8px;border-bottom:1px solid #0f172a;vertical-align:middle}
+.mt tr:hover td{background:rgba(59,130,246,.03)}
+.mi{background:#0a1021;border:1px solid #1e293b;border-radius:5px;color:#e2e8f0;padding:5px 8px;font-size:12px;outline:none;font-family:inherit;width:100%}
+.ms{background:#0a1021;border:1px solid #1e293b;border-radius:5px;color:#e2e8f0;padding:5px 8px;font-size:12px;outline:none;font-family:inherit;width:100%;cursor:pointer}
+.ea{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.ibox{background:#0c1a3d;border:1px solid #1e40af;border-radius:8px;padding:10px 14px;font-size:12px;color:#93c5fd;margin-bottom:14px;display:flex;align-items:flex-start;gap:6px;line-height:1.5}
+.empty{text-align:center;padding:50px;color:#334155;font-size:13px}
+.hidden{display:none}
+.hint{font-size:11px;color:#475569;margin-top:3px}
+.abox{background:#0a1021;border:1px solid #151d2e;border-radius:10px;padding:16px 18px;margin-bottom:14px}
+.at{font-size:12px;font-weight:600;color:#64748b;margin-bottom:10px;display:flex;align-items:center;gap:5px}
+.acols{display:flex;gap:12px;flex-wrap:wrap}
+.acol{flex:1;min-width:180px;background:#0c1322;border:1px solid #1a2744;border-radius:8px;padding:12px 14px}
+.act{font-size:11px;font-weight:600;margin-bottom:6px}
+.ai{font-size:11px;color:#4b5e78;padding:2px 0;display:flex;align-items:center;gap:5px}
+.ai .d{width:4px;height:4px;border-radius:50%;flex-shrink:0}
+.int-banner{background:#1a0a05;border:1px solid #431407;border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:12px;color:#fb923c;display:flex;align-items:center;gap:6px}
+.int-card{background:#0c1322;border:1px solid #1a2744;border-radius:10px;padding:14px 18px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.int-meta{font-size:11px;color:#4b5e78;display:flex;gap:14px;flex-wrap:wrap;margin-top:4px}
+.int-meta .v{color:#e2e8f0}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-top">
+    <div><div class="header-title"><span style="font-size:18px">⚙</span><h1>规则引擎配置</h1><span class="badge badge-cyan">V5</span></div>
+    <p class="header-sub">流水前缀推导 · 业务方匹配 · 传值模板 · JSON明细映射</p></div>
+    <button class="btn btn-primary" id="btnNew" onclick="showEditor(null)">+ 新建规则</button>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" id="tabRules" onclick="switchTab('rules')">匹配规则 <span class="tab-count" id="cR">0</span></button>
+    <button class="tab-btn" id="tabPrefix" onclick="switchTab('prefix')">前缀推导 <span class="tab-count" style="background:#1a0533;color:#c084fc">自动</span></button>
+    <button class="tab-btn" id="tabJson" onclick="switchTab('json')">JSON映射 <span class="tab-count" id="cJ">0</span></button>
+    <button class="tab-btn" id="tabIntercept" onclick="switchTab('intercept')">拦截队列 <span class="tab-count" id="cI">0</span></button>
+    <button class="tab-btn" id="tabArch" onclick="switchTab('arch')">数据流 <span class="tab-count" style="background:#0f172a;color:#475569">说明</span></button>
+  </div>
+</div>
+<div class="content">
+  <div id="pRules"><div class="editor hidden" id="edP"></div>
+    <div class="flow">
+      <div class="flow-step">📄 钱包流水</div><span class="flow-arrow">→</span>
+      <div class="flow-step flow-hl">🔤 前缀推导</div><span class="flow-arrow">→</span>
+      <div class="flow-step">🔗 反查订单</div><span class="flow-arrow">→</span>
+      <div class="flow-step">📦 合并拆单</div><span class="flow-arrow">→</span>
+      <div class="flow-step flow-hl">⚙ 规则匹配</div><span class="flow-arrow">→</span>
+      <div class="flow-step flow-hl">📋 传值填充</div><span class="flow-arrow">→</span>
+      <div class="flow-step">{ } JSON提取</div><span class="flow-arrow">→</span>
+      <div class="flow-step">✅ 推送</div><span class="flow-arrow">|</span>
+      <div class="flow-step" style="border-color:#92400e;color:#fb923c">⚠ 拦截</div>
+    </div>
+    <div id="rL"></div>
+  </div>
+  <div id="pPrefix" class="hidden" style="animation:fadeIn .2s">
+    <div class="ibox">💡 流水号前2位自动推导以下字段，固定逻辑由代码处理，无需手动配置。</div>
+    <div class="abox" style="overflow-x:auto"><table class="mt" style="min-width:600px"><thead><tr><th>前缀</th><th>流水类型</th><th>businessType</th><th>businessSubType</th><th>fichar1(支付渠道)</th></tr></thead><tbody id="pfxB"></tbody></table></div>
+  </div>
+  <div id="pJson" class="hidden" style="animation:fadeIn .2s">
+    <div class="ibox">💡 全局统一配置：订单JSON（item_info）→ 财务中台items1明细节点。遍历数组每条记录，缺失字段用默认值。</div>
+    <div class="abox" style="padding:0;overflow:hidden">
+      <div style="padding:12px 16px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px"><div class="at" style="margin:0">⚙ item_info → items1</div><button class="btn btn-save btn-sm" onclick="addJM()">+ 添加</button></div>
+      <div style="padding:6px 16px 12px;overflow-x:auto"><table class="mt"><thead><tr><th>源字段</th><th>目标字段</th><th>类型</th><th>默认值</th><th>必填</th><th></th></tr></thead><tbody id="jB"></tbody></table></div>
+    </div>
+  </div>
+  <div id="pIntercept" class="hidden"><div class="int-banner">⚠ 未命中任何规则的流水，已拦截等待人工处理</div><div id="iL"></div></div>
+  <div id="pArch" class="hidden" style="animation:fadeIn .2s">
+    <div class="abox"><div class="at">📊 完整数据流（5步）</div><div class="acols">
+      <div class="acol"><div class="act" style="color:#c084fc">Step1 前缀推导</div><div class="ai"><span class="d" style="background:#c084fc"></span>流水前缀→businessType/SubType/fichar1</div></div>
+      <div class="acol"><div class="act" style="color:#60a5fa">Step2 反查订单</div><div class="ai"><span class="d" style="background:#60a5fa"></span>流水号→订单号、外部单号</div></div>
+      <div class="acol"><div class="act" style="color:#60a5fa">Step3 规则匹配</div><div class="ai"><span class="d" style="background:#60a5fa"></span>业务方+前缀→命中传值模板</div></div>
+      <div class="acol"><div class="act" style="color:#4ade80">Step4 传值填充</div><div class="ai"><span class="d" style="background:#4ade80"></span>按模板填充fichar系列等</div></div>
+      <div class="acol"><div class="act" style="color:#2dd4bf">Step5 JSON提取</div><div class="ai"><span class="d" style="background:#2dd4bf"></span>item_info→items1明细</div></div>
+    </div></div>
+    <div class="abox"><div class="at">🔒 固定层（代码处理）</div><div class="acols">
+      <div class="acol"><div class="act" style="color:#94a3b8">系统字段直接映射</div>
+        <div class="ai"><span class="d" style="background:#475569"></span>systemSource→固定"钱包"</div>
+        <div class="ai"><span class="d" style="background:#475569"></span>orderType→固定"13TB"</div>
+        <div class="ai"><span class="d" style="background:#475569"></span>orderId→钱包流水号</div>
+        <div class="ai"><span class="d" style="background:#475569"></span>otherId1→钱包账户ID</div>
+        <div class="ai"><span class="d" style="background:#475569"></span>otherId2→交易单号</div>
+        <div class="ai"><span class="d" style="background:#475569"></span>statusDate→业务日期</div>
+        <div class="ai"><span class="d" style="background:#475569"></span>currencyCode→固定"CNY"</div>
+        <div class="ai"><span class="d" style="background:#475569"></span>amount1→交易金额</div>
+      </div>
+      <div class="acol"><div class="act" style="color:#c084fc">前缀推导字段</div>
+        <div class="ai"><span class="d" style="background:#c084fc"></span>businessType→QBSK/QBFK/QBTX/QBCZ</div>
+        <div class="ai"><span class="d" style="background:#c084fc"></span>businessSubType→01/02/03/04</div>
+        <div class="ai"><span class="d" style="background:#c084fc"></span>fichar1(头)→收款/付款</div>
+      </div>
+    </div></div>
+    <div class="abox"><div class="at">⚙ 配置层（规则引擎）</div><div class="acols">
+      <div class="acol"><div class="act" style="color:#60a5fa">匹配条件</div>
+        <div class="ai"><span class="d" style="background:#60a5fa"></span>流水前缀（PG/PR/RG/RR等）</div>
+        <div class="ai"><span class="d" style="background:#60a5fa"></span>业务方（app_id）</div>
+        <div class="ai"><span class="d" style="background:#60a5fa"></span>预留：外部单号前缀等</div>
+      </div>
+      <div class="acol"><div class="act" style="color:#4ade80">传值模板</div>
+        <div class="ai"><span class="d" style="background:#4ade80"></span>outSystemId→取订单外部单号</div>
+        <div class="ai"><span class="d" style="background:#4ade80"></span>fichar1(行)→交易类型编码</div>
+        <div class="ai"><span class="d" style="background:#4ade80"></span>fichar4→银行卡号(从订单)</div>
+        <div class="ai"><span class="d" style="background:#4ade80"></span>fichar5→付/收款方名称</div>
+        <div class="ai"><span class="d" style="background:#4ade80"></span>fichar7→支付订单号</div>
+        <div class="ai"><span class="d" style="background:#4ade80"></span>fichar8→业务来源系统</div>
+        <div class="ai"><span class="d" style="background:#4ade80"></span>storeCode→门店编码</div>
+      </div>
+    </div></div>
+  </div>
+</div>
+<script>
+const BP=[{id:'1001',n:'牛奶订货'},{id:'1002',n:'订货助手'},{id:'1003',n:'管家2.0'},{id:'1005',n:'巡检'},{id:'1007',n:'港澳订货助手'},{id:'1008',n:'三方打烊'},{id:'1009',n:'资金系统'},{id:'1010',n:'霸王功夫管理后台'},{id:'1011',n:'人在线系统'},{id:'1012',n:'管理后台通知导入'},{id:'1013',n:'财务中台'}];
+const PFX=[{c:'PG',n:'PAY_GIVE',d:'付款支出',bt:'QBFK',st:'02',dir:'付款'},{c:'PR',n:'PAY_RECEIVE',d:'付款收入',bt:'QBSK',st:'01',dir:'收款'},{c:'RG',n:'REFUND_GIVE',d:'退款支出',bt:'QBFK',st:'02',dir:'付款'},{c:'RR',n:'REFUND_RECEIVE',d:'退款收入',bt:'QBSK',st:'01',dir:'收款'},{c:'RC',n:'RECHARGE',d:'充值',bt:'QBCZ',st:'04',dir:'收款'},{c:'WD',n:'WITHDRAWAL',d:'提现',bt:'QBTX',st:'03',dir:'付款'},{c:'IM',n:'INCOME',d:'入账',bt:'QBSK',st:'01',dir:'收款'},{c:'QE',n:'FIVE_RECEIVE',d:'520收款',bt:'QBSK',st:'01',dir:'收款'}];
+const FO=[{v:'prefix',l:'流水前缀'},{v:'app_id',l:'业务方(app_id)'},{v:'out_order_prefix',l:'外部单号前缀'},{v:'store_type',l:'门店类型'}];
+const OPS=[{v:'eq',l:'等于'},{v:'neq',l:'不等于'},{v:'in',l:'包含'},{v:'not_in',l:'不包含'}];
+const TF=[{c:'outSystemId',n:'外部系统单号'},{c:'storeCode',n:'门店代码'},{c:'fichar3',n:'账单日期'},{c:'fichar4',n:'银行账号'},{c:'fichar5',n:'付/收款方名称'},{c:'fichar6',n:'公司代码'},{c:'fichar7',n:'支付订单号'},{c:'fichar8',n:'业务来源系统'},{c:'fichar9',n:'银行账号(头)'},{c:'fichar10',n:'银行单位(头)'},{c:'item_fichar1',n:'交易类型编码(行)'},{c:'item_fichar2',n:'交易类型名称(行)'},{c:'item_fichar14',n:'订单行号(行)'},{c:'item_amount1',n:'原币明细金额(行)'}];
+const WF=[{v:'wallet.transaction_no',l:'流水号'},{v:'wallet.account_id',l:'钱包账户ID'},{v:'wallet.trade_no',l:'交易单号'},{v:'wallet.bank_ord_no',l:'网商流水号'},{v:'wallet.amount',l:'交易金额'},{v:'wallet.accounting_time',l:'入账时间'},{v:'order.out_order_no',l:'外部订单号'},{v:'order.pay_no',l:'支付订单号'},{v:'order.payer_card_no',l:'付款方银行卡号'},{v:'order.payer_name',l:'付款方名称'},{v:'order.payee_card_no',l:'收款方银行卡号'},{v:'order.payee_name',l:'收款方名称'},{v:'order.store_code',l:'门店编码'},{v:'order.store_name',l:'门店名称'},{v:'order.bill_date',l:'账单日期'},{v:'order.order_no',l:'业务订单号'}];
+
+function esc(s){const d=document.createElement('div');d.textContent=s||'';return d.innerHTML}
+function pn(id){return BP.find(b=>b.id===id)?.n||id}
+function tfn(c){return TF.find(f=>f.c===c)?.n||c}
+function wfn(v){return WF.find(f=>f.v===v)?.l||v}
+function fol(v){return FO.find(f=>f.v===v)?.l||v}
+function opl(v){return OPS.find(o=>o.v===v)?.l||v}
+function pdir(codes){return[...new Set(codes.split(',').map(s=>s.trim()).map(c=>PFX.find(p=>p.c===c)?.dir).filter(Boolean))]}
+
+let rules=[
+  {id:1,name:'供应链-茶语道预收款',pri:1,on:true,conds:[{f:'prefix',op:'in',val:'PR'},{f:'app_id',op:'eq',val:'1002'}],tpl:[{t:'outSystemId',st:'field',sv:'order.out_order_no',fv:''},{t:'storeCode',st:'field',sv:'order.store_code',fv:''},{t:'fichar4',st:'field',sv:'order.payee_card_no',fv:''},{t:'fichar5',st:'field',sv:'order.payee_name',fv:''},{t:'fichar7',st:'field',sv:'order.pay_no',fv:''},{t:'fichar8',st:'fixed',sv:'',fv:'订货助手'},{t:'item_fichar1',st:'fixed',sv:'',fv:'6'},{t:'item_fichar2',st:'fixed',sv:'',fv:'供应链公司收付款'}]},
+  {id:2,name:'供应链-茶语道预收款退款',pri:2,on:true,conds:[{f:'prefix',op:'in',val:'PG'},{f:'app_id',op:'eq',val:'1002'}],tpl:[{t:'outSystemId',st:'field',sv:'order.out_order_no',fv:''},{t:'fichar4',st:'field',sv:'order.payer_card_no',fv:''},{t:'fichar5',st:'field',sv:'order.payer_name',fv:''},{t:'fichar8',st:'fixed',sv:'',fv:'订货助手'},{t:'item_fichar1',st:'fixed',sv:'',fv:'6'},{t:'item_fichar2',st:'fixed',sv:'',fv:'供应链公司收付款'}]},
+  {id:3,name:'夜洁服务-付款',pri:3,on:true,conds:[{f:'prefix',op:'eq',val:'PG'},{f:'app_id',op:'eq',val:'1008'}],tpl:[{t:'outSystemId',st:'field',sv:'order.out_order_no',fv:''},{t:'storeCode',st:'field',sv:'order.store_code',fv:''},{t:'fichar8',st:'fixed',sv:'',fv:'三方打烊'},{t:'item_fichar1',st:'fixed',sv:'',fv:'8'},{t:'item_fichar2',st:'fixed',sv:'',fv:'夜洁费付款'}]},
+  {id:4,name:'招商加盟费-收款',pri:4,on:true,conds:[{f:'prefix',op:'in',val:'PR,QE'},{f:'app_id',op:'eq',val:'1003'}],tpl:[{t:'outSystemId',st:'field',sv:'order.out_order_no',fv:''},{t:'fichar4',st:'field',sv:'order.payee_card_no',fv:''},{t:'fichar5',st:'field',sv:'order.payee_name',fv:''},{t:'fichar8',st:'fixed',sv:'',fv:'管家2.0（未来含茶世纪）'},{t:'item_fichar1',st:'fixed',sv:'',fv:'9xx'},{t:'item_fichar2',st:'fixed',sv:'',fv:'加盟款项收款'}]},
+  {id:5,name:'稽核罚款-付款',pri:5,on:true,conds:[{f:'prefix',op:'eq',val:'PG'},{f:'app_id',op:'eq',val:'1005'}],tpl:[{t:'outSystemId',st:'field',sv:'order.out_order_no',fv:''},{t:'storeCode',st:'field',sv:'order.store_code',fv:''},{t:'fichar8',st:'fixed',sv:'',fv:'巡检'},{t:'item_fichar1',st:'fixed',sv:'',fv:'12'},{t:'item_fichar2',st:'fixed',sv:'',fv:'稽核罚款'}]},
+];
+
+let jm=[{id:1,s:'itemName',t:'item_name',tp:'string',dv:'',rq:true},{id:2,s:'amount',t:'item_amount',tp:'number',dv:'0',rq:true},{id:3,s:'num',t:'quantity',tp:'number',dv:'0',rq:true},{id:4,s:'taxRate',t:'tax_rate',tp:'number',dv:'0',rq:false},{id:5,s:'lineNum',t:'line_no',tp:'string',dv:'',rq:true},{id:6,s:'taxAmount',t:'tax_amount',tp:'number',dv:'0',rq:false},{id:7,s:'productCode',t:'product_code',tp:'string',dv:'',rq:true}];
+let intc=[{id:'FO20260301001',amt:'¥12,500.00',time:'2026-03-28 14:32',app:'—',pfx:'FO',reason:'前缀FO未识别'},{id:'PG20260301099',amt:'¥3,800.00',time:'2026-03-29 09:15',app:'1010',pfx:'PG',reason:'业务方"霸王功夫管理后台"未配置规则'},{id:'PR20260330002',amt:'¥67,200.00',time:'2026-03-30 16:48',app:'1011',pfx:'PR',reason:'业务方"人在线系统"未配置规则'}];
+let eId=null,eOn=true,eC=[],eT=[];
+
+function switchTab(t){['rules','prefix','json','intercept','arch'].forEach(k=>{const b=document.getElementById('tab'+k.charAt(0).toUpperCase()+k.slice(1));if(b)b.classList.toggle('active',k===t);const p=document.getElementById('p'+k.charAt(0).toUpperCase()+k.slice(1));if(p)p.classList.toggle('hidden',k!==t)});document.getElementById('btnNew').style.display=t==='rules'?'':'none'}
+
+function rPfx(){document.getElementById('pfxB').innerHTML=PFX.map(p=>`<tr><td><span class="${p.dir==='付款'?'badge-dir-pay':'badge-dir-recv'}" style="font-size:12px;padding:3px 10px;border-radius:4px">${p.c}</span></td><td style="color:#94a3b8">${p.d} (${p.n})</td><td><code style="color:#fb923c">${p.bt}</code></td><td><code style="color:#4ade80">${p.st}</code></td><td>${p.dir}</td></tr>`).join('')}
+
+function rR(){
+  const s=[...rules].sort((a,b)=>a.pri-b.pri);document.getElementById('cR').textContent=rules.length;const c=document.getElementById('rL');
+  if(!s.length){c.innerHTML='<div class="empty">暂无规则，点击「新建规则」开始配置</div>';return}
+  c.innerHTML=s.map(r=>{
+    const pc=r.conds.find(x=>x.f==='prefix');const dirs=pc?pdir(pc.val):[];
+    const db=dirs.map(d=>d==='付款'?'<span class="badge-dir-pay">付</span>':'<span class="badge-dir-recv">收</span>').join(' ');
+    const ch=r.conds.map((cd,i)=>{let vd=esc(cd.val);if(cd.f==='app_id')vd=pn(cd.val)+' ('+esc(cd.val)+')';if(cd.f==='prefix')vd=cd.val.split(',').map(v=>{const p=PFX.find(x=>x.c===v.trim());return v.trim()+(p?'('+p.d+')':'')}).join(', ');return `${i>0?'<span class="cond-and">且</span>':''}<span class="badge badge-info">${fol(cd.f)}</span><span class="cond-op">${opl(cd.op)}</span><span class="badge badge-default">${vd}</span>`}).join(' ');
+    const th=r.tpl.slice(0,4).map(t=>{const stc=t.st==='fixed'?'st-fix':t.st==='field'?'st-fld':'st-pfx';const val=t.st==='fixed'?'"'+esc(t.fv)+'"':wfn(t.sv);return `<div class="map-row"><span class="mf">${tfn(t.t)}</span> ← <span class="st ${stc}">${t.st==='fixed'?'固定':t.st==='field'?'映射':'推导'}</span> <span class="mv">${val}</span></div>`}).join('');
+    const mc=r.tpl.length-4;
+    return `<div class="card ${r.on?'':'disabled'}"><div class="card-hdr"><div class="card-hdr-l"><span class="pri">${r.pri}</span>${db}<span class="rname">${esc(r.name)}</span><span class="badge ${r.on?'badge-success':'badge-default'}">${r.on?'启用':'停用'}</span></div><div class="card-hdr-r"><div class="toggle ${r.on?'on':''}" onclick="rules.find(x=>x.id===${r.id}).on=!rules.find(x=>x.id===${r.id}).on;rR()"><div class="toggle-knob"></div></div><button class="btn-icon" onclick="showEditor(${r.id})">编辑</button><button class="btn-icon danger" onclick="rules=rules.filter(x=>x.id!==${r.id});rR()">删除</button></div></div><div class="cond-line"><span style="color:#4b5e78">当</span> ${ch}</div><div class="map-prev"><div class="map-prev-t">📋 传值模板（命中后填充）</div>${th}${mc>0?`<div style="color:#475569;font-size:11px;margin-top:2px">...还有${mc}个字段</div>`:''}</div></div>`}).join('')}
+
+function showEditor(id){
+  eId=id;
+  if(id!==null){const r=rules.find(x=>x.id===id);eC=JSON.parse(JSON.stringify(r.conds));eT=JSON.parse(JSON.stringify(r.tpl));eOn=r.on}
+  else{eC=[{f:'prefix',op:'eq',val:'PG'},{f:'app_id',op:'eq',val:'1002'}];eT=[{t:'outSystemId',st:'field',sv:'order.out_order_no',fv:''},{t:'fichar8',st:'fixed',sv:'',fv:''},{t:'item_fichar1',st:'fixed',sv:'',fv:''},{t:'item_fichar2',st:'fixed',sv:'',fv:''}];eOn=true}
+  rE(id!==null?rules.find(x=>x.id===id):null);const p=document.getElementById('edP');p.classList.remove('hidden');p.scrollIntoView({behavior:'smooth',block:'start'})}
+
+function rE(rule){
+  const p=document.getElementById('edP');const rid=rule?rule.id:'null';
+  const ch=eC.map((c,i)=>{let vi;
+    if(c.f==='app_id'){vi=`<select class="fs" onchange="eC[${i}].val=this.value">${BP.map(b=>`<option value="${b.id}" ${c.val===b.id?'selected':''}>${b.n} (${b.id})</option>`).join('')}</select>`}
+    else if(c.f==='prefix'){vi=`<select class="fs" multiple size="3" style="min-height:56px" onchange="eC[${i}].val=[...this.selectedOptions].map(o=>o.value).join(',')">${PFX.map(px=>`<option value="${px.c}" ${c.val.split(',').map(s=>s.trim()).includes(px.c)?'selected':''}>${px.c} (${px.d})</option>`).join('')}</select>`}
+    else{vi=`<input class="fi" value="${esc(c.val)}" oninput="eC[${i}].val=this.value">`}
+    return `<div class="crow">${i>0?'<span class="lbl">且</span>':'<span class="spc"></span>'}<select class="fs" onchange="eC[${i}].f=this.value;rE(${rid==='null'?'null':'rules.find(x=>x.id==='+rid+')'})">${FO.map(f=>`<option value="${f.v}" ${c.f===f.v?'selected':''}>${f.l}</option>`).join('')}</select><select class="fs" style="width:75px" onchange="eC[${i}].op=this.value">${OPS.map(o=>`<option value="${o.v}" ${c.op===o.v?'selected':''}>${o.l}</option>`).join('')}</select>${vi}${eC.length>1?`<button class="btn-icon" onclick="eC.splice(${i},1);rE(${rid==='null'?'null':'rules.find(x=>x.id==='+rid+')'})">✕</button>`:''}</div>`}).join('');
+
+  const th=eT.map((t,i)=>{
+    const to=TF.map(f=>`<option value="${f.c}" ${t.t===f.c?'selected':''}>${f.n} (${f.c})</option>`).join('');
+    const so=`<option value="fixed" ${t.st==='fixed'?'selected':''}>固定值</option><option value="field" ${t.st==='field'?'selected':''}>字段映射</option><option value="prefix" ${t.st==='prefix'?'selected':''}>前缀推导</option>`;
+    let vc;if(t.st==='fixed')vc=`<input class="mi" value="${esc(t.fv)}" oninput="eT[${i}].fv=this.value" placeholder="固定值">`;
+    else if(t.st==='field')vc=`<select class="ms" onchange="eT[${i}].sv=this.value">${WF.map(w=>`<option value="${w.v}" ${t.sv===w.v?'selected':''}>${w.l}</option>`).join('')}</select>`;
+    else vc=`<span style="color:#c084fc;font-size:11px">自动推导</span>`;
+    return `<tr><td><select class="ms" onchange="eT[${i}].t=this.value">${to}</select></td><td><select class="ms" onchange="eT[${i}].st=this.value;rE(${rid==='null'?'null':'rules.find(x=>x.id==='+rid+')'})">${so}</select></td><td>${vc}</td><td><button class="btn-icon danger" onclick="eT.splice(${i},1);rE(${rid==='null'?'null':'rules.find(x=>x.id==='+rid+')'})">删除</button></td></tr>`}).join('');
+
+  p.innerHTML=`<div class="editor-title">${rule?'编辑规则':'新建规则'}</div>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px">
+      <div style="flex:1;min-width:200px"><label class="fl">规则名称</label><input class="fi full" id="eN" value="${rule?esc(rule.name):''}" placeholder="例如：供应链-茶语道预收款"></div>
+      <div style="width:75px"><label class="fl">优先级</label><input type="number" class="fi full" id="ePri" value="${rule?rule.pri:1}" min="1"></div>
+      <div style="display:flex;align-items:flex-end;padding-bottom:2px"><div style="display:flex;align-items:center;gap:6px"><label class="fl" style="margin:0">启用</label><div class="toggle ${eOn?'on':''}" onclick="eOn=!eOn;this.classList.toggle('on',eOn)"><div class="toggle-knob"></div></div></div></div>
+    </div>
+    <div class="sbox"><div class="stitle" style="color:#60a5fa">🎯 匹配条件</div>${ch}<button class="btn-add" onclick="eC.push({f:'app_id',op:'eq',val:'1002'});rE(${rid==='null'?'null':'rules.find(x=>x.id==='+rid+')'})">+ 添加条件</button></div>
+    <div class="sbox" style="border-color:#1a2744"><div class="stitle" style="color:#4ade80">📋 传值模板（命中后填充的字段）</div><p class="hint" style="margin-bottom:6px">三种取值方式：固定值、字段映射（从流水/订单取）、前缀推导（自动）</p><div style="overflow-x:auto"><table class="mt"><thead><tr><th>目标字段</th><th>取值方式</th><th>值配置</th><th></th></tr></thead><tbody>${th}</tbody></table></div><button class="btn-add" onclick="eT.push({t:'storeCode',st:'field',sv:'order.store_code',fv:''});rE(${rid==='null'?'null':'rules.find(x=>x.id==='+rid+')'})">+ 添加字段</button></div>
+    <div class="ea"><button class="btn btn-cancel" onclick="document.getElementById('edP').classList.add('hidden');eId=null">取消</button><button class="btn btn-save" onclick="saveR()">保存规则</button></div>`}
+
+function saveR(){const n=document.getElementById('eN').value.trim();if(!n){alert('请输入规则名称');return}const vc=eC.filter(c=>c.val.trim());if(!vc.length){alert('请至少配置一个匹配条件');return}const d={name:n,conds:vc,tpl:eT,pri:parseInt(document.getElementById('ePri').value)||1,on:eOn};if(eId!==null)Object.assign(rules.find(x=>x.id===eId),d);else{d.id=Date.now();rules.push(d)}document.getElementById('edP').classList.add('hidden');eId=null;rR()}
+
+function rJ(){document.getElementById('cJ').textContent=jm.length;document.getElementById('jB').innerHTML=jm.map((m,i)=>`<tr><td><input class="mi" style="font-family:monospace;color:#2dd4bf" value="${esc(m.s)}" oninput="jm[${i}].s=this.value"></td><td><input class="mi" value="${esc(m.t)}" oninput="jm[${i}].t=this.value"></td><td><select class="ms" onchange="jm[${i}].tp=this.value"><option ${m.tp==='string'?'selected':''}>string</option><option ${m.tp==='number'?'selected':''}>number</option></select></td><td><input class="mi" value="${esc(m.dv)}" oninput="jm[${i}].dv=this.value" placeholder="缺失时"></td><td><div class="toggle ${m.rq?'on':''}" onclick="jm[${i}].rq=!jm[${i}].rq;rJ()"><div class="toggle-knob"></div></div></td><td><button class="btn-icon danger" onclick="jm.splice(${i},1);rJ()">删除</button></td></tr>`).join('')}
+function addJM(){jm.push({id:Date.now(),s:'',t:'',tp:'string',dv:'',rq:false});rJ()}
+
+function rI(){document.getElementById('cI').textContent=intc.length;const c=document.getElementById('iL');if(!intc.length){c.innerHTML='<div class="empty">🎉 暂无拦截流水</div>';return}c.innerHTML=intc.map((it,i)=>{const pf=PFX.find(p=>p.c===it.pfx);const db=pf?(pf.dir==='付款'?'<span class="badge-dir-pay">付</span>':'<span class="badge-dir-recv">收</span>'):'<span class="badge badge-warning">?</span>';return `<div class="int-card"><div><div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><span style="font-weight:600;font-family:monospace;font-size:13px">${esc(it.id)}</span>${db}<span class="badge badge-warning">${esc(it.reason)}</span></div><div class="int-meta"><span>金额:<span class="v">${esc(it.amt)}</span></span><span>业务方:<span class="v">${it.app!=='—'?pn(it.app):'未知'}</span></span><span>前缀:<span class="v">${it.pfx}</span></span><span>时间:${esc(it.time)}</span></div></div><div style="display:flex;gap:6px"><button class="btn btn-sm" style="background:#164e63;color:#22d3ee" onclick="intc.splice(${i},1);rI()">手动分类</button><button class="btn btn-sm" style="background:#1e293b;color:#94a3b8" onclick="intc.splice(${i},1);rI()">忽略</button></div></div>`}).join('')}
+
+rR();rPfx();rJ();rI();
+</script>
+</body>
+</html>
